@@ -40,23 +40,34 @@ player_2 = Player('platform_30x200.png', 30, 200, 800, 400, K_UP, K_DOWN, 3)
 ball = Ball('ball_100x100.png', 100, 100, 400, 400, 4)
 game = True
 platforms = sprite.Group(player_1, player_2)
+finish = False
+font.init()
+font_1 = font.Font(None, 80)
+win_left_text = font_1.render('Левый игрок выиграл!', True, (0, 225, 100))
+win_right_text = font_1.render('Правый игрок выиграл!', True, (0, 225, 100))
 
 while game:
     window.fill((50, 200, 250))
     for e in event.get():
         if e.type ==QUIT:
             game = False
-    if ball.rect.y >= 700 or ball.rect.y <= 0:
-        ball.speed_y *= -1
+    if not finish:
+        if ball.rect.y >= 700 or ball.rect.y <= 0:
+            ball.speed_y *= -1
     
-    ball.update()
+        ball.update()
         
-    platforms.update()
+        platforms.update()
     
     platforms.draw(window)
     ball.reset()
     if sprite.spritecollide(ball, platforms, False):
         ball.speed_x *= -1
-        
+    if ball.rect.x < 0:
+        window.blit(win_right_text, (150, 400))
+        finish = True
+    if ball.rect.x > 800:
+        window.blit(win_left_text, (150, 400))
+        finish = True
     display.update()
     timer.tick(60)
