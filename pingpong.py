@@ -21,9 +21,9 @@ class Player(Sprite):
         self.speed = speed
     def update(self):
         keys = key.get_pressed()
-        if keys[self.k_up]:
+        if keys[self.k_up] and self.rect.y >= 0:
             self.rect.y -= self.speed
-        if keys[self.k_down]:
+        if keys[self.k_down] and self.rect.y <= 800 - self.rect.height:
             self.rect.y += self.speed
 class Ball(Sprite):
     def __init__(self, image_file, width, height, x, y, speed):
@@ -31,6 +31,7 @@ class Ball(Sprite):
         self.speed_x = speed
         self.speed_y = speed
     def update(self):
+        
         self.rect.x += self.speed_x
         self.rect.y += self.speed_y
 
@@ -45,9 +46,17 @@ while game:
     for e in event.get():
         if e.type ==QUIT:
             game = False
-    platforms.update()
+    if ball.rect.y >= 700 or ball.rect.y <= 0:
+        ball.speed_y *= -1
+    
     ball.update()
+        
+    platforms.update()
+    
     platforms.draw(window)
     ball.reset()
+    if sprite.spritecollide(ball, platforms, False):
+        ball.speed_x *= -1
+        
     display.update()
     timer.tick(60)
